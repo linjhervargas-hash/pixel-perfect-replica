@@ -34,5 +34,3 @@ use the editor.
 - Demo moderation is intentionally browser-local, never a security boundary; real deployment requires server-side administrator authorization and private evidence storage.
 - Keep all content routes as individual TanStack leaf files with page-specific metadata; the root owns the shared navigation, theme, data context and safety footer.
 - Centralize reusable Spanish copy and guides in the feature data modules so safety wording and future translation stay consistent.
-
-- Apply the shared brand-surface context to the masthead, cover and footer; keep functional tools and reading pages on the active light/dark surface for readable, consistent contrast.
