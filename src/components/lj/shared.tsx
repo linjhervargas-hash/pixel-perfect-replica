@@ -99,7 +99,7 @@ export function Header() {
     </>
   );
   return (
-    <header className="site-header">
+    <header className="site-header brand-surface">
       <div className="container-lj relative flex items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-8 md:flex" aria-label="Navegación principal">
@@ -162,7 +162,7 @@ export function SafetyMessage({ compact = false }: { compact?: boolean }) {
 }
 export function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer brand-surface">
       <div className="container-lj">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <Logo />
