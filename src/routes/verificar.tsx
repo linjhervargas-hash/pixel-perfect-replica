@@ -1,6 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw, Search, Info } from "lucide-react";
+import { RotateCcw, Search, Info, Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Page, SearchBox, ResultCard, TypeSelect, EmptyState } from "@/components/lj/shared";
 import { detectType, getResult } from "@/features/lj/data";
@@ -14,15 +14,16 @@ export const Route = createFileRoute("/verificar")({
   }),
   head: () => ({
     meta: [
-      { title: "Verificar un dato · LJ" },
+      { title: "Consultar un dato (próximamente) · LJ" },
       {
         name: "description",
-        content: "Consultá teléfonos, links y usuarios reportados por la comunidad de LJ.",
+        content:
+          "Próximamente: consultá si un dato ya fue reportado por la comunidad. Mientras tanto, analizá tu conversación con IA.",
       },
-      { property: "og:title", content: "Verificar un dato · LJ" },
+      { property: "og:title", content: "Consultar un dato (próximamente) · LJ" },
       {
         property: "og:description",
-        content: "Verificá antes de responder. Sin reportes no significa seguro.",
+        content: "Próximamente: consultá si un dato ya fue reportado por la comunidad.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,10 +56,26 @@ function Verifier() {
   const search = (value: string) => navigate({ to: "/verificar", search: { q: value } });
   return (
     <Page
-      title="Verificá un dato"
-      intro="Antes de responder, pagar o compartir información, consultá qué reportó la comunidad."
-      eyebrow="Verificador comunitario"
+      title="Consultá si un dato ya fue reportado"
+      intro="Próximamente: consultá si un dato ya fue reportado por la comunidad. Estamos armando la base con reportes revisados."
+      eyebrow="Próximamente"
     >
+      <div className="notice mb-6 flex-wrap">
+        <Sparkles size={20} />
+        <div className="flex-1">
+          <strong>¿Te escribieron y tenés dudas?</strong> Subí capturas de la conversación y nuestra
+          IA te dice si tiene señales de estafa.
+          <p className="mt-1 text-xs">
+            Esta vista previa usa solo datos ficticios de demostración.
+          </p>
+        </div>
+        <Button asChild size="sm">
+          <Link to="/" hash="analizar">
+            Analizar con IA
+            <ArrowRight />
+          </Link>
+        </Button>
+      </div>
       <SearchBox initial={q} onSearch={search} />
       <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
         <Info size={14} />

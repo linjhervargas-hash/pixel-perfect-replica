@@ -56,12 +56,20 @@ export function Header() {
   const nav = (
     <>
       <Link
-        to="/verificar"
+        to="/"
+        hash="analizar"
         className="nav-link"
+        activeOptions={{ exact: true, includeHash: true }}
         activeProps={{ className: "nav-link active" }}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          setOpen(false);
+          // Same-page hash links don't re-scroll on their own; nudge it.
+          requestAnimationFrame(() =>
+            document.getElementById("analizar")?.scrollIntoView({ behavior: "smooth" }),
+          );
+        }}
       >
-        Verificar
+        Analizar
       </Link>
       <Link
         to="/reportar"

@@ -3,22 +3,29 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ArrowLeft, LockKeyhole, ImagePlus, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  CHANNELS,
   COUNTRIES,
-  DATA_TYPES,
-  SCAM_TYPES,
   normalize,
   validDate,
   validEvidenceCount,
   type Report,
 } from "@/features/lj/data";
+import {
+  CHANNEL_OPTIONS,
+  DATA_TYPE_OPTIONS,
+  LEGACY_DATA_TYPE,
+  SCAM_TYPE_LABEL,
+  toDataType,
+} from "@/features/lj/analysis-copy";
 import { useData } from "@/features/lj/store";
+import { submitReport } from "@/services/reportService";
+import { SCAM_TYPE_VALUES, isScamType, type ScamType } from "@/types/analysis";
+import type { ReportChannel, ReportDataType } from "@/types/report";
 import { Confirmation } from "./shared";
 interface Values {
-  type: string;
+  type: ReportDataType | "";
   value: string;
-  scam: string;
-  channels: string[];
+  scam: ScamType | "";
+  channel: ReportChannel | "";
   date: string;
   country: string;
   description: string;
@@ -61,9 +68,12 @@ function Field({
 export function ReportForm({
   initialValue = "",
   initialType = "",
+  initialScam = "",
 }: {
   initialValue?: string | undefined;
   initialType?: string | undefined;
+  /** Scam type slug, e.g. when arriving from an analysis result. */
+  initialScam?: string | undefined;
 }) {
   const { update, source } = useData();
   const navigate = useNavigate();
@@ -73,10 +83,10 @@ export function ReportForm({
   const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState("");
   const [v, setV] = useState<Values>({
-    type: initialType,
+    type: toDataType(initialType),
     value: initialValue,
-    scam: "",
-    channels: [],
+    scam: isScamType(initialScam) ? initialScam : "",
+    channel: "",
     date: "",
     country: "",
     description: "",
@@ -99,7 +109,7 @@ export function ReportForm({
       if (!v.scam) e.scam = "Elegí el tipo de estafa.";
     }
     if (stage === 1) {
-      if (!v.channels.length) e.channels = "Elegí al menos un canal de contacto.";
+      if (!v.channel) e.channel = "Elegí por dónde te contactaron.";
       if (!validDate(v.date, today)) e.date = "Elegí una fecha válida que no sea futura.";
       if (!v.country) e.country = "Elegí tu país.";
       if (!v.description.trim()) e.description = "Contanos brevemente qué pasó.";
@@ -162,7 +172,7 @@ export function ReportForm({
       setBusy(false);
     }
   }
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (step < 2) {
       next();
@@ -171,25 +181,43 @@ export function ReportForm({
     const errors = validate(2);
     setErrors(errors);
     if (Object.keys(errors).length) return;
+    if (!v.type || !v.scam || !v.channel) return;
+    const dataType = v.type;
+    const scamType = v.scam;
+    const channel = v.channel;
     setBusy(true);
     try {
+      // Source of truth for the future database. Always enters as "pending".
+      // Evidence stays out of here on purpose: once storage exists it will hold
+      // private file paths, never inline images.
+      await submitReport({
+        dataType,
+        value: v.value,
+        scamType,
+        channel,
+        story: v.description,
+      });
+      // Demo only: mirror into the browser-local store so the moderation panel
+      // (/admin) keeps working. Remove when reports live in the database.
       const now = new Date().toISOString();
       const sourceId = source();
+      const legacyType = LEGACY_DATA_TYPE[dataType];
+      const channelLabel = CHANNEL_OPTIONS.find((c) => c.value === channel)?.label ?? "Otro";
       update((store) => {
-        const normalized = normalize(v.value, v.type);
+        const normalized = normalize(v.value, legacyType);
         let entity = store.entities.find(
           (e) =>
             e.normalized === normalized &&
-            (e.type === v.type ||
+            (e.type === legacyType ||
               (["Teléfono", "Número de WhatsApp"].includes(e.type) &&
-                ["Teléfono", "Número de WhatsApp"].includes(v.type)) ||
-              (e.type.includes("Usuario") && v.type.includes("Usuario"))),
+                ["Teléfono", "Número de WhatsApp"].includes(legacyType)) ||
+              (e.type.includes("Usuario") && legacyType.includes("Usuario"))),
         );
         const entities = [...store.entities];
         if (!entity) {
           entity = {
             id: crypto.randomUUID(),
-            type: v.type,
+            type: legacyType,
             original: v.value.trim(),
             normalized,
             state: "sin verificar",
@@ -200,10 +228,10 @@ export function ReportForm({
         const report: Report = {
           id: crypto.randomUUID(),
           entityId: entity.id,
-          type: v.type,
+          type: legacyType,
           value: v.value.trim(),
-          scam: v.scam,
-          channels: v.channels,
+          scam: SCAM_TYPE_LABEL[scamType],
+          channels: [channelLabel],
           date: v.date,
           country: v.country,
           description: v.description.trim(),
@@ -280,13 +308,15 @@ export function ReportForm({
               <select
                 id="tipo"
                 value={v.type}
-                onChange={(e) => set("type", e.target.value)}
+                onChange={(e) => set("type", e.target.value as Values["type"])}
                 required
                 aria-invalid={!!errors.type}
               >
                 <option value="">Elegí una opción</option>
-                {DATA_TYPES.map((t) => (
-                  <option key={t}>{t}</option>
+                {DATA_TYPE_OPTIONS.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
                 ))}
               </select>
             </Field>
@@ -307,17 +337,28 @@ export function ReportForm({
                 placeholder="El número, link o usuario que querés reportar"
               />
             </Field>
-            <Field id="estafa" label="¿Qué tipo de estafa fue?" error={errors.scam}>
+            <Field
+              id="estafa"
+              label="¿Qué tipo de estafa fue?"
+              help={
+                isScamType(initialScam) && v.scam === initialScam
+                  ? "Lo completamos según el análisis. Podés cambiarlo si no coincide."
+                  : undefined
+              }
+              error={errors.scam}
+            >
               <select
                 id="estafa"
                 value={v.scam}
-                onChange={(e) => set("scam", e.target.value)}
+                onChange={(e) => set("scam", e.target.value as Values["scam"])}
                 required
                 aria-invalid={!!errors.scam}
               >
                 <option value="">Elegí una opción</option>
-                {SCAM_TYPES.map((t) => (
-                  <option key={t}>{t}</option>
+                {SCAM_TYPE_VALUES.map((t) => (
+                  <option key={t} value={t}>
+                    {t === "otro" ? "Otra (romance, link falso, etc.)" : SCAM_TYPE_LABEL[t]}
+                  </option>
                 ))}
               </select>
             </Field>
@@ -328,25 +369,22 @@ export function ReportForm({
             <fieldset>
               <legend className="mb-3 text-sm font-semibold">¿Por dónde te contactaron?</legend>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-                {CHANNELS.map((c) => (
-                  <label key={c} className="flex min-h-11 items-center gap-3 font-normal">
+                {CHANNEL_OPTIONS.map((c) => (
+                  <label key={c.value} className="flex min-h-11 items-center gap-3 font-normal">
                     <input
-                      type="checkbox"
-                      checked={v.channels.includes(c)}
-                      onChange={(e) =>
-                        set(
-                          "channels",
-                          e.target.checked ? [...v.channels, c] : v.channels.filter((x) => x !== c),
-                        )
-                      }
+                      type="radio"
+                      name="canal"
+                      className="h-[19px] min-h-[19px] w-[19px] shrink-0 accent-primary"
+                      checked={v.channel === c.value}
+                      onChange={() => set("channel", c.value)}
                     />
-                    {c}
+                    {c.label}
                   </label>
                 ))}
               </div>
-              {errors.channels && (
+              {errors.channel && (
                 <p role="alert" className="text-xs text-danger">
-                  {errors.channels}
+                  {errors.channel}
                 </p>
               )}
             </fieldset>

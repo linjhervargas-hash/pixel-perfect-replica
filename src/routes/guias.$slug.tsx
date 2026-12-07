@@ -66,7 +66,9 @@ function GuidePage() {
           </Link>
         </Button>
         <Button asChild variant="outline">
-          <Link to="/verificar">Verificar un dato</Link>
+          <Link to="/" hash="analizar">
+            Analizar una conversación
+          </Link>
         </Button>
       </div>
       <div className="mt-8">

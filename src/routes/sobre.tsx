@@ -54,9 +54,11 @@ function About() {
       <section className="mt-8 border-t pt-7">
         <h2 className="text-xl font-bold">Cómo funciona</h2>
         <p className="mt-4 text-muted-foreground">
-          Pegás un dato, consultás los reportes aprobados de la comunidad y, si te pasó algo, podés
-          reportarlo de forma anónima. Un nuevo reporte queda pendiente y no modifica los resultados
-          hasta que moderación lo aprueba.
+          Subís capturas de la conversación o pegás el mensaje, y nuestra IA busca señales de estafa
+          y te explica qué hacer. Tus capturas no se guardan. Si te pasó algo, podés reportarlo de
+          forma anónima: cada reporte queda pendiente hasta que moderación lo revisa, y así armamos
+          una base propia de la comunidad. Próximamente vas a poder consultar si un dato ya fue
+          reportado.
         </p>
       </section>
       <section className="mt-8 border-t pt-7">
@@ -65,20 +67,20 @@ function About() {
           {[
             {
               Icon: CheckCircle2,
-              title: "Sin reportes",
-              text: "No hay reportes aprobados o el dato fue descartado por moderación. No significa que sea seguro.",
+              title: "Sin señales claras",
+              text: "La IA no encontró señales típicas de estafa. Que no encontremos señales no significa que sea seguro.",
               tone: "text-success",
             },
             {
               Icon: TriangleAlert,
-              title: "Reportado, sin confirmar",
-              text: "Hay uno o dos reportes aprobados, o todavía no hay tres fuentes independientes. Conviene actuar con cuidado.",
+              title: "Dudoso",
+              text: "Hay señales que conviene revisar, como pedidos de dinero o urgencia. Confirmá por otro medio antes de avanzar.",
               tone: "text-warning",
             },
             {
               Icon: ShieldAlert,
-              title: "Muy probable estafa",
-              text: "Hay tres o más reportes aprobados de fuentes independientes, o moderación confirmó el dato. No respondas ni hagas pagos.",
+              title: "Alto riesgo",
+              text: "La conversación tiene muchas señales de estafa. No respondas, no hagas pagos y no compartas claves ni códigos.",
               tone: "text-danger",
             },
           ].map((s) => (
@@ -104,8 +106,8 @@ function About() {
         <h2 className="text-xl font-bold">Privacidad y anonimato</h2>
         <p className="mt-4 text-muted-foreground">
           Nunca mostramos quién reportó. El email opcional, los contactos y las evidencias son
-          privados. Los resultados públicos muestran solamente el dato reportado, las categorías de
-          estafa, la cantidad de reportes y la fecha del último reporte.
+          privados. Las capturas que subís para analizar no se guardan. El análisis con IA es una
+          orientación, no una garantía.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
           Este prototipo usa datos ficticios y almacenamiento local. Su acceso de moderación es una
@@ -113,9 +115,9 @@ function About() {
         </p>
       </section>
       <Button asChild className="mt-8">
-        <Link to="/verificar">
+        <Link to="/" hash="analizar">
           <ShieldCheck />
-          Verificar un dato
+          Analizar una conversación
           <ArrowRight />
         </Link>
       </Button>

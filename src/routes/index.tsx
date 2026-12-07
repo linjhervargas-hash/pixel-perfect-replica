@@ -9,26 +9,31 @@ import {
   HeartHandshake,
   TrendingUp,
   CircleCheck,
-  Search,
-  FileCheck2,
+  Sparkles,
+  Upload,
+  ScanSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SearchBox } from "@/components/lj/shared";
+import { Analyzer } from "@/components/lj/analyzer";
 import protection from "@/assets/protection.jpg";
 import { useData } from "@/features/lj/store";
+
+/** Turn on when the community stats come from real, moderated data. */
+const SHOW_STATS = false;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LJ · Verificá antes de responder" },
+      { title: "LJ · ¿Es estafa? Preguntale antes de responder" },
       {
         name: "description",
         content:
-          "Consultá datos reportados por la comunidad, reportá una estafa de forma anónima y encontrá orientación clara.",
+          "Subí capturas de la conversación o pegá el mensaje. Nuestra IA te dice si tiene señales de estafa y qué hacer.",
       },
-      { property: "og:title", content: "LJ · Verificá antes de responder" },
+      { property: "og:title", content: "LJ · ¿Es estafa? Preguntale antes de responder" },
       {
         property: "og:description",
-        content: "Una comunidad para prevenir estafas digitales y cuidarnos entre todos.",
+        content: "Analizá con IA si una conversación tiene señales de estafa. Gratis y sin cuenta.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +42,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 function Home() {
-  const { store } = useData();
   const cards = [
     {
       title: "Trabajo por tareas",
@@ -78,20 +82,15 @@ function Home() {
               Juntos, un paso adelante de las estafas
             </span>
             <h1 className="hero-title">
-              Verificá antes
-              <br />
-              de responder<span className="text-teal">.</span>
+              ¿Es estafa? Preguntale antes de responder<span className="text-teal">.</span>
             </h1>
             <p className="hero-subtitle">
-              Consultá si un número, link o usuario ya fue reportado como estafa.
+              Subí capturas de la conversación o pegá el mensaje. Nuestra IA te dice si tiene
+              señales de estafa y qué hacer.
             </p>
             <div className="mt-7 max-w-[690px]">
-              <SearchBox />
+              <Analyzer />
             </div>
-            <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-              <LockKeyhole size={13} />
-              Tu consulta es privada. No necesitás una cuenta.
-            </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild variant="outline">
                 <Link to="/reportar">
@@ -113,12 +112,12 @@ function Home() {
       <section className="safety-strip">
         <div className="container-lj grid gap-4 text-xs text-muted-foreground md:grid-cols-3">
           <div className="flex items-center justify-center gap-2">
-            <Users size={17} className="text-teal" />
-            Una comunidad que se cuida
+            <Sparkles size={17} className="text-teal" />
+            Análisis con IA en segundos
           </div>
           <div className="flex items-center justify-center gap-2">
             <LockKeyhole size={16} className="text-teal" />
-            Reportes anónimos, sin registro
+            Tus capturas no se guardan
           </div>
           <div className="flex items-center justify-center gap-2">
             <ShieldCheck size={17} className="text-teal" />
@@ -168,18 +167,18 @@ function Home() {
           <div className="grid flex-1 gap-7 md:grid-cols-3">
             {[
               {
-                title: "Pegás el dato",
-                text: "Un número, link o usuario que te genere dudas.",
-                Icon: Search,
+                title: "Subí la conversación",
+                text: "Capturas, el mensaje o el link que te mandaron.",
+                Icon: Upload,
               },
               {
-                title: "Consultás los reportes",
-                text: "Te mostramos qué reportó la comunidad.",
-                Icon: FileCheck2,
+                title: "La IA busca señales de estafa",
+                text: "Te explica qué encontró y por qué.",
+                Icon: ScanSearch,
               },
               {
-                title: "Ayudás a otros",
-                text: "Si te pasó algo, tu reporte hace la diferencia.",
+                title: "Decidí y ayudá a otros",
+                text: "Si era estafa, reportala y cuidás a alguien más.",
                 Icon: Users,
               },
             ].map((s, i) => (
@@ -193,29 +192,40 @@ function Home() {
             ))}
           </div>
         </div>
-      </section>
-      <section className="stat-band py-7">
-        <div className="container-lj grid grid-cols-3 gap-3 text-center">
-          <div>
-            <p className="font-display text-2xl font-extrabold">{store.reports.length}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Reportes de la comunidad</p>
-          </div>
-          <div className="border-x">
-            <p className="font-display text-2xl font-extrabold">{store.entities.length}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Datos registrados</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl font-extrabold">
-              {store.queries.toLocaleString("es-AR")}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Consultas realizadas</p>
-          </div>
-        </div>
-        <p className="mt-4 flex items-center justify-center gap-1 text-[10px] text-muted-foreground">
-          <CircleCheck size={11} />
-          Datos ficticios de demostración
+        <p className="mt-8 text-xs text-muted-foreground">
+          Próximamente: consultá si un dato ya fue reportado por la comunidad.
         </p>
       </section>
+      {SHOW_STATS && <StatsBand />}
     </main>
+  );
+}
+
+/** Community counters. Hidden until they come from real, moderated data. */
+function StatsBand() {
+  const { store } = useData();
+  return (
+    <section className="stat-band py-7">
+      <div className="container-lj grid grid-cols-3 gap-3 text-center">
+        <div>
+          <p className="font-display text-2xl font-extrabold">{store.reports.length}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Reportes de la comunidad</p>
+        </div>
+        <div className="border-x">
+          <p className="font-display text-2xl font-extrabold">{store.entities.length}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Datos registrados</p>
+        </div>
+        <div>
+          <p className="font-display text-2xl font-extrabold">
+            {store.queries.toLocaleString("es-AR")}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Consultas realizadas</p>
+        </div>
+      </div>
+      <p className="mt-4 flex items-center justify-center gap-1 text-[10px] text-muted-foreground">
+        <CircleCheck size={11} />
+        Datos ficticios de demostración
+      </p>
+    </section>
   );
 }
