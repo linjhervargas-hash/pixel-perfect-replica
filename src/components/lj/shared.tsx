@@ -18,11 +18,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { SAFETY_MESSAGE, DATA_TYPES, type Level, type getResult } from "@/features/lj/data";
 import { useData } from "@/features/lj/store";
+import logoAsset from "@/assets/lj-logo.png.asset.json";
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="LJ, inicio">
       <span className="logo-mark">
-        <ShieldCheck size={36} strokeWidth={1.8} />
+        <img src={logoAsset.url} alt="" width={44} height={48} className="h-12 w-11 object-contain" />
       </span>
       <span className="logo-name">
         LJ<span className="text-teal">.</span>
